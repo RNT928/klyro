@@ -1,0 +1,83 @@
+#pragma once
+
+#include <nlohmann/json.hpp>
+#include <string>
+#include <vector>
+
+struct KlyroUser
+{
+    long long id = 0;
+    std::string username;
+    std::string displayName;
+    std::string bio;
+    std::string role;
+    std::string avatarColor = "blue";
+    long long balance = 0;
+};
+
+struct KlyroGame
+{
+    long long id = 0;
+    std::string name;
+    std::string description;
+    std::string genre;
+    long long visits = 0;
+    long long playing = 0;
+};
+
+struct ApiResult
+{
+    bool ok = false;
+    int status = 0;
+    std::string message;
+    nlohmann::json data = nlohmann::json::object();
+};
+
+class ApiClient
+{
+public:
+    ApiClient(std::string host, int port);
+
+    ApiResult Login(const std::string& username, const std::string& password);
+    ApiResult Signup(const std::string& username, const std::string& password,
+                     const std::string& displayName);
+    ApiResult Logout();
+    ApiResult FetchMe();
+    ApiResult FetchGames();
+    ApiResult FetchInventory();
+    ApiResult FetchAssets();
+    ApiResult PurchaseAsset(long long assetId);
+    ApiResult FetchFriends();
+    ApiResult SearchUsers(const std::string& search);
+    ApiResult FetchFriendRequests();
+    ApiResult SendFriendRequest(long long userId);
+    ApiResult AcceptFriendRequest(long long userId);
+    ApiResult FetchGroups();
+    ApiResult CreateGroup(const std::string& name, const std::string& description);
+    ApiResult JoinGroup(long long groupId);
+    ApiResult FetchMessages(const std::string& channel = "global");
+    ApiResult SendChatMessage(const std::string& body, const std::string& channel = "global",
+                              long long recipientId = 0);
+    ApiResult FetchEconomy();
+    ApiResult UpdateProfile(const std::string& displayName, const std::string& bio);
+    ApiResult UpdateAvatarColor(const std::string& color);
+    ApiResult CreateGame(const std::string& name, const std::string& description);
+
+    bool IsLoggedIn() const { return !m_Token.empty(); }
+    const std::string& Token() const { return m_Token; }
+    const KlyroUser& CurrentUser() const { return m_CurrentUser; }
+    const std::vector<KlyroGame>& Games() const { return m_Games; }
+
+private:
+    ApiResult Request(const char* method, const std::string& path,
+                      const nlohmann::json& body = nlohmann::json::object(),
+                      bool authenticated = false);
+    void ParseUser(const nlohmann::json& data);
+
+    std::string m_Host;
+    int m_Port;
+    bool m_SSL = false;
+    std::string m_Token;
+    KlyroUser m_CurrentUser;
+    std::vector<KlyroGame> m_Games;
+};
